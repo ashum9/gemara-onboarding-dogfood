@@ -1,0 +1,68 @@
+# Layer 1: Gemara Core Design Guidance Catalog
+# Models Gemara's own design rules from .coderabbit/philosophy.md and reference/versioning/
+title: Gemara Specification and Ecosystem Design Guidance
+metadata:
+  id: GEMARA.GD
+  type: GuidanceCatalog
+  gemara-version: "1.6.0"
+  version: "0.1.0"
+  description: Core modeling, layer-boundary, and compatibility guidelines for Gemara specifications, SDKs, and documentation.
+  author:
+    id: ashum9
+    name: Ashutosh Mishra
+    type: Human
+  applicability-groups:
+    - id: spec-repo
+      title: Core Specification Repository
+      description: CUE schema definitions and projection tooling in gemaraproj/gemara.
+    - id: sdk-repos
+      title: Language SDKs and Tooling
+      description: Generated SDKs and CLI/MCP validators across go-gemara, gemara-python, gemara-react, grcli, and gemara-mcp.
+    - id: docs-repo
+      title: Documentation and Examples
+      description: Tutorials, how-to guides, and reference pages in gemaraproj/website.
+
+type: Best Practice
+front-matter: Draft Layer 1 guidance capturing Gemara's own design rules to test end-to-end self-application.
+
+groups:
+  - id: GEMARA.GD.MODEL
+    title: Modeling and Layer Boundaries
+    description: Rules that keep Gemara schemas lean, deterministic, and true to the 7-layer model.
+  - id: GEMARA.GD.COMPAT
+    title: Compatibility and Consumer Contracts
+    description: Rules governing minor-version schema evolution and downstream reader behavior.
+
+guidelines:
+  - id: GEMARA.GD.01
+    title: Record intent rather than derivable data or minted identifiers
+    objective: Keep artifacts minimal and deterministic by omitting fields that can be derived from context and avoiding minted UUIDs.
+    group: GEMARA.GD.MODEL
+    applicability: ["spec-repo", "docs-repo"]
+    rationale:
+      importance: Duplicated or computed fields drift out of sync, and minted UUIDs break content-derived identity across tools.
+      goals:
+        - Derive entry identity from human-meaningful IDs scoped by their enclosing artifact
+        - Exclude summary counts or fields computable from existing relationships
+
+  - id: GEMARA.GD.02
+    title: Preserve strict 7-layer directionality
+    objective: Ensure lower layers never reference higher layers, Layer 4 remains schema-free, and Layers 5-7 record timestamped logs rather than static definitions.
+    group: GEMARA.GD.MODEL
+    applicability: ["spec-repo", "sdk-repos", "docs-repo"]
+    rationale:
+      importance: Blurring definition documents (Layers 1-3) and measurement logs (Layers 5-7) breaks interoperability between authoring and evaluation tools.
+      goals:
+        - Restrict definition schemas to Layers 1-3 and timestamped log schemas to Layers 5-7
+        - Keep Layer 4 implementation details out of the core CUE specification
+
+  - id: GEMARA.GD.03
+    title: Keep minor releases additive and require reader tolerance
+    objective: Allow stable schemas to evolve within a major version without silently breaking generated SDKs or downstream validators.
+    group: GEMARA.GD.COMPAT
+    applicability: ["spec-repo", "sdk-repos"]
+    rationale:
+      importance: Adding an enum value in a minor release breaks strict SDK decoders unless readers tolerate unknown values without treating them as passing results.
+      goals:
+        - Restrict minor-version changes on stable schemas to optional fields, schema promotions, and additive enum values
+        - Require explicit review and allowlisting whenever a bug-fix tightens validation to match documented contracts

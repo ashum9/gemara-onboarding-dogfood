@@ -1,0 +1,67 @@
+# Layer 2: Gemara Project Threat Catalog (Failure Modes Observed Across Gemara Initiatives)
+title: Gemara Design Drift and Ecosystem Failure Modes
+metadata:
+  id: GEMARA.THR
+  type: ThreatCatalog
+  gemara-version: "1.6.0"
+  version: "0.1.0"
+  description: Concrete failure modes where Gemara's schemas, SDKs, CLI/MCP validators, or documentation drift from intended design contracts.
+  author:
+    id: ashum9
+    name: Ashutosh Mishra
+    type: Human
+  mapping-references:
+    - id: GEMARA.CAP
+      title: Gemara Ecosystem Capabilities
+      version: "0.1.0"
+      url: https://raw.githubusercontent.com/ashum9/gemara-onboarding-dogfood/main/dogfood/02-capability-catalog.yaml
+      description: Capability catalog for the Gemara specification, SDKs, validators, and website.
+
+groups:
+  - id: GEMARA.THR.DRIFT
+    title: Schema and Validator Drift
+    description: Failure modes where stable schemas tighten silently or first-party tools disagree on artifact validity.
+  - id: GEMARA.THR.ONBOARD
+    title: Documentation and SDK Onboarding Drift
+    description: Failure modes where published tutorials, SDK guides, or type guards mislead newcomers.
+
+threats:
+  - id: GEMARA.THR.01
+    title: Unflagged Constraint Tightening on Stable Schemas
+    description: >
+      Constraints added through referenced CUE definitions (allOf in OpenAPI) or CUE-only comprehensions
+      (x-rules) bypass oasdiff error checks in breaking-check, allowing a minor or patch release to reject
+      documents that validated under the baseline without an explicit .oasdiff-allow review entry.
+    group: GEMARA.THR.DRIFT
+    capabilities:
+      - reference-id: GEMARA.CAP
+        entries:
+          - reference-id: GEMARA.CAP.01
+            remarks: oasdiff reports new allOf references as warnings and ignores x-rules extensions unless checked explicitly (gemara#663, gemara#667).
+
+  - id: GEMARA.THR.02
+    title: Divergent Validation Verdicts Across CUE, CLI, MCP, and SDKs
+    description: >
+      First-party tools evaluate the same artifact differently because grcli shells out to cue vet on PATH,
+      gemara-mcp evaluates in-process with a pinned cuelang.org/go version, SDKs lag behind the latest spec
+      release (v1.3.0/v1.5.0 vs v1.6.0), and @gemara/react type guards check only metadata.type.
+    group: GEMARA.THR.DRIFT
+    capabilities:
+      - reference-id: GEMARA.CAP
+        entries:
+          - reference-id: GEMARA.CAP.02
+            remarks: Generated SDK models lag new minor enum additions and @gemara/react isControlCatalog accepts structurally invalid documents.
+          - reference-id: GEMARA.CAP.03
+            remarks: Parallel validation implementations in grcli and gemara-mcp can return conflicting results on the same YAML file (enhancements#2).
+
+  - id: GEMARA.THR.03
+    title: Stale SDK Snippets and Unvalidated Documentation Examples
+    description: >
+      Published website guides and SDK pages drift from released module behavior when CI validates only a
+      subset of YAML examples and skips compiling documented Go, Python, and TypeScript code blocks.
+    group: GEMARA.THR.ONBOARD
+    capabilities:
+      - reference-id: GEMARA.CAP
+        entries:
+          - reference-id: GEMARA.CAP.04
+            remarks: Website CI validates policy-example.yaml with cue vet but skips the other six how-to YAMLs and documented SDK install/compile steps.

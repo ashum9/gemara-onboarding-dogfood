@@ -1,0 +1,41 @@
+# Layer 2: Gemara Project Capability Catalog
+title: Gemara Ecosystem Capabilities
+metadata:
+  id: GEMARA.CAP
+  type: CapabilityCatalog
+  gemara-version: "1.6.0"
+  version: "0.1.0"
+  description: Core capabilities across the Gemara CUE specification, language SDKs, CLI/MCP validators, and documentation site.
+  author:
+    id: ashum9
+    name: Ashutosh Mishra
+    type: Human
+
+groups:
+  - id: GEMARA.CAP.SPEC
+    title: Specification and Projection
+    description: CUE schema evaluation, OpenAPI projection, and compatibility diffing.
+  - id: GEMARA.CAP.TOOLS
+    title: SDKs, Validators, and Documentation
+    description: Downstream code generation, artifact bundling, MCP/CLI validation, and runnable user guides.
+
+capabilities:
+  - id: GEMARA.CAP.01
+    title: CUE Schema Validation and OpenAPI Projection
+    description: Validates Layer 1-3 and Layer 5-7 YAML/JSON artifacts via CUE definitions, projects schemas to OpenAPI, and runs breaking-change checks against prior releases.
+    group: GEMARA.CAP.SPEC
+
+  - id: GEMARA.CAP.02
+    title: Multi-Language SDK Loading, Conversion, and Rendering
+    description: Generates Go, Python (Pydantic v2), and React/TypeScript types from Gemara schemas for loading artifacts, exporting OSCAL/SARIF, packing OCI bundles, and rendering HTML.
+    group: GEMARA.CAP.TOOLS
+
+  - id: GEMARA.CAP.03
+    title: CLI and MCP Artifact Validation
+    description: Validates and migrates Gemara artifacts through grcli (wrapping cue vet) and gemara-mcp (in-process cuelang.org/go evaluation for AI agents).
+    group: GEMARA.CAP.TOOLS
+
+  - id: GEMARA.CAP.04
+    title: Documentation Site and Runnable Example Artifacts
+    description: Publishes generated schema reference pages, tutorials, SDK guides, and example YAML artifacts at gemara.openssf.org.
+    group: GEMARA.CAP.TOOLS

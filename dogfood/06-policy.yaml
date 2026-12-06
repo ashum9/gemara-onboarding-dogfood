@@ -1,0 +1,114 @@
+# Layer 3: Gemara Project Self-Governance Policy (Adopting OSPS Baseline + Gemara Controls)
+title: Gemara Repository Governance and Release Readiness Policy
+metadata:
+  id: GEMARA.POL
+  type: Policy
+  gemara-version: "1.6.0"
+  version: "0.1.0"
+  description: Draft self-governance policy for Gemara repositories reusing OpenSSF OSPS Baseline controls alongside Gemara-specific compatibility and onboarding checks.
+  author:
+    id: ashum9
+    name: Ashutosh Mishra
+    type: Human
+  mapping-references:
+    - id: OSPS.Baseline
+      title: Open Source Project Security Baseline
+      version: "2025-02-25"
+      url: https://baseline.openssf.org/versions/2025-02-25
+      description: OpenSSF OSPS Baseline security and governance controls already cited in gemaraproj/gemara CONTRIBUTING.md (OSPS-AC-03, OSPS-LE-01, OSPS-QA-04).
+    - id: GEMARA.GD
+      title: Gemara Specification and Ecosystem Design Guidance
+      version: "0.1.0"
+      url: https://raw.githubusercontent.com/ashum9/gemara-onboarding-dogfood/main/dogfood/01-guidance-catalog.yaml
+      description: Layer 1 design guidance for Gemara repositories.
+    - id: GEMARA.CTL
+      title: Gemara Repository Self-Check and Release Controls
+      version: "0.1.0"
+      url: https://raw.githubusercontent.com/ashum9/gemara-onboarding-dogfood/main/dogfood/04-control-catalog.yaml
+      description: Layer 2 CI and release controls specific to Gemara schemas, SDKs, and docs.
+    - id: GEMARA.RSK
+      title: Gemara Project Self-Assessment Risk Catalog
+      version: "0.1.0"
+      url: https://raw.githubusercontent.com/ashum9/gemara-onboarding-dogfood/main/dogfood/05-risk-catalog.yaml
+      description: Layer 3 risk catalog for the Gemara project.
+
+contacts:
+  responsible:
+    - name: Gemara Maintainers
+      affiliation: OpenSSF
+  accountable:
+    - name: Gemara Core Maintainers
+      affiliation: OpenSSF
+
+scope:
+  in:
+    technologies:
+      - CUE Schemas
+      - Go and Python SDKs
+      - TypeScript React Renderers
+      - Documentation Website
+
+imports:
+  guidance:
+    - reference-id: GEMARA.GD
+  catalogs:
+    - reference-id: OSPS.Baseline
+    - reference-id: GEMARA.CTL
+
+implementation-plan:
+  notification-process: Documented in CONTRIBUTING.md across gemaraproj repositories and discussed in bi-weekly Gemara community calls.
+  evaluation-timeline:
+    start: "2027-01-18T00:00:00Z"
+    end: "2027-03-15T00:00:00Z"
+    notes: Roll out CI evaluation logs across gemara, go-gemara, and website during Winter-Spring 2027 mentorship.
+  enforcement-timeline:
+    start: "2027-03-15T00:00:00Z"
+    notes: Run pre-release audit workflow producing a signed Layer 7 AuditLog prior to minor specification releases.
+
+risks:
+  mitigated:
+    - id: mitigate-rsk-01-drift
+      risk:
+        reference-id: GEMARA.RSK
+        entry-id: GEMARA.RSK.01
+    - id: mitigate-rsk-02-onboarding
+      risk:
+        reference-id: GEMARA.RSK
+        entry-id: GEMARA.RSK.02
+
+adherence:
+  evaluation-methods:
+    - id: EV-CI-WORKFLOW
+      type: Behavioral
+      mode: Automated
+      required: true
+      description: GitHub Actions workflows run CUE formatting, fixture tests, breaking-check, and example validation on every pull request.
+    - id: EV-RELEASE-AUDIT
+      type: Intent
+      mode: Manual
+      required: true
+      description: Maintainer pre-release review confirms .oasdiff-allow justifications and SDK compatibility notes before tagging.
+  assessment-plans:
+    - id: plan-ctl01-ar01
+      requirement-id: GEMARA.CTL.01.AR01
+      frequency: every pull request
+      evaluation-methods:
+        - id: EV-CI-CUE
+          type: Behavioral
+          mode: Automated
+          required: true
+    - id: plan-ctl03-ar01
+      requirement-id: GEMARA.CTL.03.AR01
+      frequency: every pull request
+      evaluation-methods:
+        - id: EV-CI-DOCS
+          type: Behavioral
+          mode: Automated
+          required: true
+  enforcement-methods:
+    - id: ENF-BRANCH-PROTECTION
+      type: Gate
+      mode: Automated
+      required: true
+      description: GitHub branch protection blocks merges without DCO sign-off (OSPS-LE-01), PR review (OSPS-AC-03), and passing status checks (OSPS-QA-04).
+  non-compliance: Pull requests failing required checks cannot merge; cross-repo sync gaps are tracked as issues in gemaraproj/gemara or the affected SDK repository.

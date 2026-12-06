@@ -1,0 +1,104 @@
+# Layer 2: Gemara CI Self-Check and Pre-Release Control Catalog
+title: Gemara Repository Self-Check and Release Controls
+metadata:
+  id: GEMARA.CTL
+  type: ControlCatalog
+  gemara-version: "1.6.0"
+  version: "0.1.0"
+  description: Automated CI checks and pre-release safeguards that prevent schema breakage, cross-tool drift, and broken onboarding examples across Gemara repos.
+  author:
+    id: ashum9
+    name: Ashutosh Mishra
+    type: Human
+  mapping-references:
+    - id: GEMARA.GD
+      title: Gemara Specification and Ecosystem Design Guidance
+      version: "0.1.0"
+      url: https://raw.githubusercontent.com/ashum9/gemara-onboarding-dogfood/main/dogfood/01-guidance-catalog.yaml
+      description: Layer 1 design and compatibility guidance for Gemara.
+    - id: GEMARA.THR
+      title: Gemara Design Drift and Ecosystem Failure Modes
+      version: "0.1.0"
+      url: https://raw.githubusercontent.com/ashum9/gemara-onboarding-dogfood/main/dogfood/03-threat-catalog.yaml
+      description: Layer 2 threat catalog of Gemara failure modes.
+  applicability-groups:
+    - id: spec-repo
+      title: Core Specification Repository
+      description: Applies to gemaraproj/gemara pull requests and release tags.
+    - id: sdk-repos
+      title: Language SDKs and Validator Tools
+      description: Applies to go-gemara, gemara-python, gemara-react, grcli, and gemara-mcp.
+    - id: docs-repo
+      title: Website and Tutorials
+      description: Applies to gemaraproj/website pull requests and spec-release dispatches.
+
+groups:
+  - id: GEMARA.CTL.SCHEMA
+    title: Schema Integrity and Compatibility Gates
+    description: CI controls verifying CUE formatting, fixture expectations, OpenAPI projection, and compatibility.
+  - id: GEMARA.CTL.PARITY
+    title: Cross-Tool Sync and Example Verification
+    description: Controls ensuring SDKs, validators, and published tutorials stay aligned with released schemas.
+
+controls:
+  - id: GEMARA.CTL.01
+    title: Gate stable schema changes on OpenAPI projection and breaking-change checks
+    objective: Detect unintended breaking changes or silent validation tightenings on stable CUE schemas before merge.
+    group: GEMARA.CTL.SCHEMA
+    guidelines:
+      - reference-id: GEMARA.GD
+        entries:
+          - reference-id: GEMARA.GD.01
+            remarks: Schema review and fixtures enforce intent-only fields without minted UUIDs.
+          - reference-id: GEMARA.GD.03
+            remarks: Breaking-check enforces minor-version compatibility rules on @gemara(status="stable") files.
+    threats:
+      - reference-id: GEMARA.THR
+        entries:
+          - reference-id: GEMARA.THR.01
+            remarks: Requires regenerated openapi.yaml and an explicit .oasdiff-allow entry whenever validation tightens.
+    assessment-requirements:
+      - id: GEMARA.CTL.01.AR01
+        text: Pull requests touching .cue files MUST pass make cuefmtcheck, make lintcue, make test, and make genopenapi with zero uncommitted diff.
+        applicability: ["spec-repo"]
+      - id: GEMARA.CTL.01.AR02
+        text: Pull requests MUST pass breaking-check against the latest stable release baseline, recording a reviewed rationale in .oasdiff-allow for any intentional bug-fix tightening.
+        applicability: ["spec-repo"]
+
+  - id: GEMARA.CTL.02
+    title: Verify SDK and validator behavior against canonical specification fixtures
+    objective: Prevent divergent verdicts and silent spec lag across Go, Python, React, CLI, and MCP tools.
+    group: GEMARA.CTL.PARITY
+    guidelines:
+      - reference-id: GEMARA.GD
+        entries:
+          - reference-id: GEMARA.GD.02
+            remarks: Ensures every SDK and validator respects the same layer and artifact contracts.
+          - reference-id: GEMARA.GD.03
+            remarks: Verifies reader tolerance for unrecognized minor-version enum values.
+    threats:
+      - reference-id: GEMARA.THR
+        entries:
+          - reference-id: GEMARA.THR.02
+            remarks: Catches CUE runtime version skew and SDK deserialization failures on valid minor-release fixtures.
+    assessment-requirements:
+      - id: GEMARA.CTL.02.AR01
+        text: Each SDK repository MUST declare its supported Gemara specification version and test loading all valid canonical fixtures for that version in CI.
+        applicability: ["sdk-repos"]
+      - id: GEMARA.CTL.02.AR02
+        text: SDK documentation MUST state clearly when helper functions perform only shallow discriminator checks (such as metadata.type) rather than full schema validation.
+        applicability: ["sdk-repos", "docs-repo"]
+
+  - id: GEMARA.CTL.03
+    title: Validate all published tutorial and how-to artifacts in CI
+    objective: Ensure every YAML example and installation command on gemara.openssf.org works out of the box for newcomers.
+    group: GEMARA.CTL.PARITY
+    threats:
+      - reference-id: GEMARA.THR
+        entries:
+          - reference-id: GEMARA.THR.03
+            remarks: Prevents unvalidated YAML examples or incomplete install commands from shipping on the docs site.
+    assessment-requirements:
+      - id: GEMARA.CTL.03.AR01
+        text: Website CI MUST validate every standalone YAML example under tutorials/ and how-to/ with cue vet against its declared gemara-version.
+        applicability: ["docs-repo"]

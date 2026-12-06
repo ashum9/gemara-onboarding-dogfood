@@ -1,0 +1,68 @@
+# Layer 3: Gemara Project Risk Catalog
+title: Gemara Project Self-Assessment Risk Catalog
+metadata:
+  id: GEMARA.RSK
+  type: RiskCatalog
+  gemara-version: "1.6.0"
+  version: "0.1.0"
+  description: Key project risks for Gemara across specification stability, cross-SDK consistency, and newcomer onboarding.
+  author:
+    id: ashum9
+    name: Ashutosh Mishra
+    type: Human
+  mapping-references:
+    - id: GEMARA.THR
+      title: Gemara Design Drift and Ecosystem Failure Modes
+      version: "0.1.0"
+      url: https://raw.githubusercontent.com/ashum9/gemara-onboarding-dogfood/main/dogfood/03-threat-catalog.yaml
+      description: Threat catalog describing concrete drift and onboarding failure modes in Gemara.
+
+groups:
+  - id: stability
+    title: Specification and Tooling Stability
+    description: Risks affecting adopters who rely on Gemara v1 compatibility across schemas, SDKs, and validators.
+    appetite: Low
+    max-severity: High
+  - id: onboarding
+    title: Newcomer and Adopter Onboarding
+    description: Risks where confusing or out-of-sync guides slow down first-time contributors and evaluators.
+    appetite: Moderate
+    max-severity: Medium
+
+risks:
+  - id: GEMARA.RSK.01
+    title: Undetected Schema or Validator Drift Breaks v1 Interoperability
+    description: Silent constraint tightenings or mismatched validation behavior between cue vet, grcli, gemara-mcp, and language SDKs undermine user confidence in Gemara's v1 stability promise.
+    group: stability
+    severity: High
+    rank: 1
+    impact: Valid v1 artifacts fail unexpectedly in downstream SDKs or receive conflicting verdicts across Gemara tools.
+    owner:
+      responsible:
+        - name: Gemara Maintainers
+          affiliation: OpenSSF Gemara Project
+      accountable:
+        - name: Gemara Technical Steering
+          affiliation: OpenSSF
+    threats:
+      - reference-id: GEMARA.THR
+        entries:
+          - reference-id: GEMARA.THR.01
+            remarks: Unreviewed allOf or x-rules tightenings can ship in minor/patch releases and break existing artifacts.
+          - reference-id: GEMARA.THR.02
+            remarks: Version skew across SDKs (v1.3.0/v1.5.0 vs v1.6.0) and separate CUE execution paths cause inconsistent validation outcomes.
+
+  - id: GEMARA.RSK.02
+    title: Onboarding Friction from Stale Snippets and Unclear Validation Boundaries
+    description: First-time users hit avoidable build errors or misunderstand what SDK type guards check when docs lag behind released packages.
+    group: onboarding
+    severity: Medium
+    rank: 2
+    impact: Increased newcomer drop-off and avoidable support questions in #gemara Slack and GitHub issues.
+    threats:
+      - reference-id: GEMARA.THR
+        entries:
+          - reference-id: GEMARA.THR.02
+            remarks: Newcomers assume @gemara/react type guards validate schema rules when they only inspect metadata.type.
+          - reference-id: GEMARA.THR.03
+            remarks: Missing subpackage go get instructions and unvalidated YAML examples cause first-run failures.
